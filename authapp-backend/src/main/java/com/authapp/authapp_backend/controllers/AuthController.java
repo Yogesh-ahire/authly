@@ -1,14 +1,23 @@
 package com.authapp.authapp_backend.controllers;
 
 import com.authapp.authapp_backend.dtos.LoginRequest;
+import com.authapp.authapp_backend.dtos.RefreshTokenRequest;
 import com.authapp.authapp_backend.dtos.TokenResponse;
 import com.authapp.authapp_backend.dtos.UserDto;
+import com.authapp.authapp_backend.entities.RefreshToken;
 import com.authapp.authapp_backend.entities.User;
+import com.authapp.authapp_backend.repositories.RefreshTokenRepository;
 import com.authapp.authapp_backend.repositories.UserRepository;
+import com.authapp.authapp_backend.security.CookieService;
 import com.authapp.authapp_backend.security.JwtService;
 import com.authapp.authapp_backend.services.AuthService;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,12 +25,18 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.token.TokenService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -33,10 +48,13 @@ public class AuthController {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final ModelMapper modelMapper;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final CookieService  cookieService;
 
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(
-            @RequestBody LoginRequest loginRequest
+            @RequestBody LoginRequest loginRequest,
+            HttpServletResponse response
     ){
         //authenticate
         Authentication authentication = authenticate(loginRequest);
@@ -45,9 +63,25 @@ public class AuthController {
             throw new DisabledException("User is disabled");
         }
 
-        //get access token
+        String jti = UUID.randomUUID().toString();
+        var refreshTokenOb = RefreshToken.builder()
+                .jti(jti)
+                .user(user)
+                .createdAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(jwtService.getRefreshTtlSeconds()))
+                .revoked(false)
+                .build();
+
+        refreshTokenRepository.save(refreshTokenOb);
+
+        //access and refresh token -- generate
         String accessToken = jwtService.generateAccessToken(user);
-        TokenResponse tokenResponse = TokenResponse.of(accessToken, "", jwtService.getAccessTtlSeconds(), modelMapper.map(user, UserDto.class));
+        String refreshToken = jwtService.generateRefreshToken(user, refreshTokenOb.getJti());
+
+        cookieService.attachRefreshCookie(response, refreshToken, (int)jwtService.getRefreshTtlSeconds());
+        cookieService.addNoStoreHeaders(response);
+
+        TokenResponse tokenResponse = TokenResponse.of(accessToken, refreshToken, jwtService.getAccessTtlSeconds(), modelMapper.map(user, UserDto.class));
         return ResponseEntity.ok(tokenResponse);
     }
 
@@ -57,6 +91,128 @@ public class AuthController {
         }catch (Exception ex){
             throw new BadCredentialsException("Invalid email or password");
         }
+    }
+
+    // access and refresh token api
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refreshToken(
+            @RequestBody(required = false) RefreshTokenRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+
+        String  refreshToken = readRefreshTokenFromRequest(body, request).orElseThrow(()-> new BadCredentialsException("Missing Refresh Token"));
+
+        if(!jwtService.isRefreshToken(refreshToken)) {
+            throw new BadCredentialsException("Invalid Refresh Token");
+        }
+
+        String jti =  jwtService.getJti(refreshToken);
+        UUID userId = jwtService.getUserId(refreshToken);
+
+        RefreshToken storedRefreshToken =  refreshTokenRepository.findByJti(jti).orElseThrow(()-> new BadCredentialsException("Refresh token not recognized"));
+
+        if(storedRefreshToken.isRevoked()) {
+            throw new BadCredentialsException("Refresh token is revoked or expired");
+        }
+
+        if(storedRefreshToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new BadCredentialsException("Refresh token is expired");
+        }
+
+        if(!storedRefreshToken.getUser().getId().equals(userId)) {
+            throw new BadCredentialsException("Refresh token does not belong to this User");
+        }
+
+        // rotate refresh token
+        storedRefreshToken.setRevoked(true);
+        String newJti = UUID.randomUUID().toString();
+        storedRefreshToken.setReplacedByToken(newJti);
+        refreshTokenRepository.save(storedRefreshToken);
+
+        User user = storedRefreshToken.getUser();
+
+        var newRefreshTokenOb = RefreshToken.builder()
+                .jti(newJti)
+                .user(user)
+                .createdAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(jwtService.getRefreshTtlSeconds()))
+                .revoked(false)
+                .build();
+
+        refreshTokenRepository.save(newRefreshTokenOb);
+        String newAccessToken = jwtService.generateAccessToken(user);
+        String newRefreshToken = jwtService.generateRefreshToken(user, newRefreshTokenOb.getJti());
+
+        cookieService.attachRefreshCookie(response,newRefreshToken, (int) jwtService.getRefreshTtlSeconds());
+        cookieService.addNoStoreHeaders(response);
+        return ResponseEntity.ok(TokenResponse.of(newAccessToken, newRefreshToken, jwtService.getAccessTtlSeconds(), modelMapper.map(user, UserDto.class)));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<TokenResponse> logout(HttpServletRequest request, HttpServletResponse response) {
+        readRefreshTokenFromRequest(null, request).ifPresent(token -> {
+                    try{
+                        if(jwtService.isRefreshToken(token)) {
+                            String jti = jwtService.getJti(token);
+                            refreshTokenRepository.findByJti(jti).ifPresent(rt-> {
+                              rt.setRevoked(true);
+                              refreshTokenRepository.save(rt);
+                            });
+                        }
+                    }catch (JwtException ignored){
+                        throw new BadCredentialsException("Invalid Refresh Token");
+                    }
+        });
+
+        //use CookieUtil (same behaviour)
+        cookieService.clearRefreshCookie(response);
+        cookieService.addNoStoreHeaders(response);
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    private Optional<String> readRefreshTokenFromRequest(RefreshTokenRequest body, HttpServletRequest request) {
+        // 1 prefer reading refresh token form cookie
+        if(request.getCookies() != null) {
+           Optional<String> fromCookie =  Arrays.stream(request.getCookies())
+                    .filter(c -> cookieService.getRefreshTokenCookieName().equals(c.getName()))
+                    .map(Cookie::getValue)
+                    .filter(v -> !v.isBlank())
+                    .findFirst();
+
+           if(fromCookie.isPresent()) {
+               return fromCookie;
+           }
+        }
+
+        // 2 from body
+        if(body!=null && body.refreshToken() != null && !body.refreshToken().isBlank()) {
+            return Optional.of(body.refreshToken());
+        }
+
+        // 3 custom header
+        String refreshHeader = request.getHeader("X-Refresh-Token");
+        if(refreshHeader != null && !refreshHeader.isBlank()) {
+            return Optional.of(refreshHeader.trim());
+        }
+
+        //4 Authorization = Bearer<Token>
+        String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if(authHeader != null && authHeader.regionMatches(true, 0, "Bearer ", 0, 4)) {
+            String candidate = authHeader.substring(7).trim();
+            if(!candidate.isEmpty()) {
+                try{
+                    if(jwtService.isRefreshToken(candidate)){
+                        return Optional.of(candidate);
+                    }
+                }catch (Exception ex){
+                    throw new BadCredentialsException("Invalid Refresh Token");
+                }
+            }
+        }
+
+        return Optional.empty();
     }
 
     @PostMapping("/register")
