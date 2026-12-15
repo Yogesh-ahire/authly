@@ -1,4 +1,4 @@
-package com.authapp.authapp_backend.services;
+package com.authapp.authapp_backend.services.impl;
 
 import com.authapp.authapp_backend.dtos.UserDto;
 import com.authapp.authapp_backend.entities.Provider;
@@ -6,12 +6,12 @@ import com.authapp.authapp_backend.entities.User;
 import com.authapp.authapp_backend.exceptions.ResourceNotFoundException;
 import com.authapp.authapp_backend.helper.UserHelper;
 import com.authapp.authapp_backend.repositories.UserRepository;
+import com.authapp.authapp_backend.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.Type;
 import java.time.Instant;
 import java.util.UUID;
 
