@@ -4,6 +4,7 @@ import com.authapp.authapp_backend.dtos.LoginRequest;
 import com.authapp.authapp_backend.dtos.RefreshTokenRequest;
 import com.authapp.authapp_backend.dtos.TokenResponse;
 import com.authapp.authapp_backend.dtos.UserDto;
+import com.authapp.authapp_backend.entities.Provider;
 import com.authapp.authapp_backend.entities.RefreshToken;
 import com.authapp.authapp_backend.entities.User;
 import com.authapp.authapp_backend.repositories.RefreshTokenRepository;
@@ -61,6 +62,10 @@ public class AuthController {
         User user = userRepository.findByEmail(loginRequest.email()).orElseThrow(()-> new BadCredentialsException("Invalid email or password"));
         if(!user.isEnabled()) {
             throw new DisabledException("User is disabled");
+        }
+
+        if( user.getProvider() == Provider.GOOGLE || user.getProvider() == Provider.GITHUB || user.getProvider() == Provider.FACEBOOK){
+            throw new IllegalArgumentException("User Already Exist with Social Credentials! Try with Social Accounts..");
         }
 
         String jti = UUID.randomUUID().toString();
