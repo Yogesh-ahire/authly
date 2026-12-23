@@ -1,9 +1,6 @@
 package com.authapp.authapp_backend.controllers;
 
-import com.authapp.authapp_backend.dtos.LoginRequest;
-import com.authapp.authapp_backend.dtos.RefreshTokenRequest;
-import com.authapp.authapp_backend.dtos.TokenResponse;
-import com.authapp.authapp_backend.dtos.UserDto;
+import com.authapp.authapp_backend.dtos.*;
 import com.authapp.authapp_backend.entities.Provider;
 import com.authapp.authapp_backend.entities.RefreshToken;
 import com.authapp.authapp_backend.entities.User;
@@ -51,6 +48,7 @@ public class AuthController {
     private final ModelMapper modelMapper;
     private final RefreshTokenRepository refreshTokenRepository;
     private final CookieService  cookieService;
+
 
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(
@@ -221,7 +219,12 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserDto> registerUser(@RequestBody UserDto userDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registerUser(userDto));
+    public ResponseEntity<UserDto> registerUser(
+            @RequestBody RegisterRequest registerRequest
+    ) {
+        UserDto userDto = authService.registerUser(registerRequest);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(userDto);
     }
 }
