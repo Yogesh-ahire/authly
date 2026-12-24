@@ -76,12 +76,12 @@ function Login() {
        setLoading(true);
       // const responce = await loginUser(loginData);
 
-      await login(loginData);
+     const responce = await login(loginData);
       // TODO: Connect your existing login API here.
       // Example:
       // await authService.login({ email, password, rememberMe });
 
-      // console.log("Login successful:", responce);
+      console.log("Login successful:", responce);
       toast.success("Login successful!");
 
       console.log("Login form submitted", {

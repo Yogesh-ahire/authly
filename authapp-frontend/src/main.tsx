@@ -9,6 +9,8 @@ import Services from './pages/Services.tsx'
 import About from './pages/About.tsx'
 import RootLayout from './pages/RootLayout.tsx'
 import UserLayout from './pages/users/UserLayout.tsx'
+import UserHome from './pages/users/UserHome.tsx'
+import UserProfile from './pages/users/UserProfile.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,7 +23,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/services" element={<Services />}></Route>
           <Route path="/about" element={<About />}></Route>
           <Route path="/dashboard" element={<UserLayout />}>
-            </Route>
+            <Route index element={<UserHome />}></Route>
+            <Route path="profile" element={<UserProfile />}></Route>
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

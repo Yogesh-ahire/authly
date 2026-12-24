@@ -3,6 +3,7 @@ import apiClient from "@/config/APIClient";
 import type RegisterData from "@/models/RegisterData";
 import type LoginData from "@/models/LoginData";
 import type LoginResponceData from "@/models/LoginResponceData";
+import type User from "@/models/User";
 // type LoginData = {
 //   email: string;
 //   password: string;
@@ -23,5 +24,11 @@ export const loginUser = async (data: LoginData) => {
 //LOGOUT
 export const logoutUser = async () => {
   const responce  = await apiClient.post("/auth/logout");
+  return responce.data;
+}
+
+//get currrent user
+export const getCurrentUser = async (emailId: string)=>{
+  const responce = await apiClient.get<User>(`/users/email/${emailId}`);
   return responce.data;
 }
