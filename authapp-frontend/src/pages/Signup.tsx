@@ -584,7 +584,7 @@ function Signup() {
                     );
                   }}
                   aria-invalid={!!passwordError}
-                  className={`h-11 rounded-xl border bg-card/50 pl-11 pr-12 text-sm transition-all placeholder:text-muted-foreground/60 focus-visible:ring-violet-500/20 ${passwordError
+                  className={`[&::-ms-reveal]:hidden h-11 rounded-xl border bg-card/50 pl-11 pr-12 text-sm transition-all placeholder:text-muted-foreground/60 focus-visible:ring-violet-500/20 ${passwordError
                     ? "border-red-500 focus-visible:border-red-500"
                     : "border-border focus-visible:border-violet-500"
                     }`}

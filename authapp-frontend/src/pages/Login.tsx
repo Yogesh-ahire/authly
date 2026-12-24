@@ -20,16 +20,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NavLink } from "react-router";
+import { useNavigate } from "react-router";
+
+import { toast } from "react-hot-toast";
+import type LoginData from "@/models/LoginData";
+// import { loginUser } from "@/services/AuthService";
+import axios from "axios";
+import useAuth from "@/auth/store";
 
 function Login() {
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [rememberMe, setRememberMe] = useState<boolean>(false);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
   const shouldReduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const login = useAuth((state) => state.login);
 
   const reveal = shouldReduceMotion
     ? {}
@@ -44,22 +53,62 @@ function Login() {
 
     if (!email || !password) return;
 
-    setLoading(true);
+  
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if(!emailRegex.test(email.trim())) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+
+   
+
+    const loginData : LoginData = {
+      email: email.trim(),
+      password: password.trim(),
+    }  
     
+   
 
     try {
+
+       setLoading(true);
+      // const responce = await loginUser(loginData);
+
+      await login(loginData);
       // TODO: Connect your existing login API here.
       // Example:
       // await authService.login({ email, password, rememberMe });
+
+      // console.log("Login successful:", responce);
+      toast.success("Login successful!");
 
       console.log("Login form submitted", {
         email,
         rememberMe,
       });
 
+      setEmail("");
+      setPassword("");
+      setRememberMe(false);
+
+      navigate("/dashboard");
+
     } catch (error) {
       console.error("Login failed:", error);
+
+      if (axios.isAxiosError(error)) {
+      const message =
+        error.response?.data?.message ||
+        "Error in registering the user!";
+
+      toast.error(message);
+      }else{
+
+        toast.error("Login failed. Please check your credentials and try again.");
+      }
+
     } finally {
       setLoading(false);
     }
@@ -445,7 +494,7 @@ function Login() {
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="h-12 rounded-xl border-border bg-card/50 pl-11 pr-12 text-sm transition-all placeholder:text-muted-foreground/60 focus-visible:border-violet-500 focus-visible:ring-violet-500/20"
+                  className="h-12 rounded-xl border-border bg-card/50 pl-11 pr-12 text-sm transition-all placeholder:text-muted-foreground/60 focus-visible:border-violet-500 focus-visible:ring-violet-500/20 [&::-ms-reveal]:hidden"
                 />
 
                 <button

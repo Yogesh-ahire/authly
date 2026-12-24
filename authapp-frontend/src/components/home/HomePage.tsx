@@ -171,11 +171,11 @@ export default function HomePage() {
       ========================================= */}
 
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-[450px] w-[450px] rounded-full bg-violet-500/10 blur-[130px]" />
+        <div className="absolute -left-40 top-20 h-112.5 w-112.5 rounded-full bg-violet-500/10 blur-[130px]" />
 
-        <div className="absolute -right-40 top-[700px] h-[450px] w-[450px] rounded-full bg-cyan-500/10 blur-[130px]" />
+        <div className="absolute -right-40 top-175 h-112.5 w-112.5 rounded-full bg-cyan-500/10 blur-[130px]" />
 
-        <div className="absolute left-1/2 top-[1700px] h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-violet-500/[0.06] blur-[150px]" />
+        <div className="absolute left-1/2 top-[1700px] h-125 w-125 -translate-x-1/2 rounded-full bg-violet-500/6 blur-[150px]" />
 
         <div
           className="absolute inset-0 opacity-[0.025] dark:opacity-[0.045]"
@@ -191,7 +191,7 @@ export default function HomePage() {
           HERO SECTION
       ========================================= */}
 
-      <section className="relative mx-auto grid min-h-[760px] max-w-7xl items-center gap-16 px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:pb-28 lg:pt-24">
+      <section className="relative mx-auto grid min-h-190 max-w-7xl items-center gap-16 px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:pb-28 lg:pt-24">
 
         {/* Hero content */}
 
@@ -219,7 +219,7 @@ export default function HomePage() {
 
             <br />
 
-            <span className="bg-gradient-to-r from-violet-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-violet-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
               Your Access.
             </span>
 
@@ -245,7 +245,7 @@ export default function HomePage() {
               size="lg"
               className="group h-12 rounded-xl bg-violet-600 px-7 text-white shadow-lg shadow-violet-500/20 hover:bg-violet-700"
               onClick={() => {
-                window.location.href = "/register";
+                window.location.href = "/signup";
               }}
             >
               Get started
@@ -296,7 +296,7 @@ export default function HomePage() {
           initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, x: 30 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 0.9, ease: "easeOut" }}
-          className="relative mx-auto w-full max-w-[570px]"
+          className="relative mx-auto w-full max-w-142.5"
         >
           {/* Decorative rings */}
 
@@ -353,7 +353,7 @@ export default function HomePage() {
 
               {/* Identity card */}
 
-              <div className="mt-6 overflow-hidden rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.10] via-background to-cyan-500/[0.08] p-5">
+              <div className="mt-6 overflow-hidden rounded-2xl border border-violet-500/20 bg-linear-to-br from-violet-500/10 via-background to-cyan-500/8 p-5">
 
                 <div className="flex items-start justify-between">
                   <div>
@@ -401,7 +401,7 @@ export default function HomePage() {
                     initial={{ width: 0 }}
                     animate={{ width: "100%" }}
                     transition={{ duration: 1.5, delay: 0.5 }}
-                    className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400"
+                    className="h-full rounded-full bg-linear-to-r from-violet-500 to-cyan-400"
                   />
                 </div>
               </div>
@@ -589,14 +589,14 @@ export default function HomePage() {
       >
         <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/[0.06] px-4 py-2 text-[10px] font-bold tracking-widest text-violet-600 dark:text-violet-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/6 px-4 py-2 text-[10px] font-bold tracking-widest text-violet-600 dark:text-violet-300">
             <Sparkles className="h-3.5 w-3.5" />
             CORE CAPABILITIES
           </div>
 
-          <h2 className="mt-6 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">
+          <h2 className="mt-6 text-4xl font-bold tracking-tighter sm:text-5xl">
             Security without{" "}
-            <span className="bg-gradient-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
               complexity.
             </span>
           </h2>
@@ -630,12 +630,12 @@ export default function HomePage() {
               >
                 <Card className="group relative h-full overflow-hidden rounded-2xl border-border/70 bg-card/70 p-7 transition-colors hover:border-violet-500/40 hover:bg-card">
 
-                  <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-violet-500/[0.06] blur-3xl transition group-hover:bg-violet-500/15" />
+                  <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-violet-500/6 blur-3xl transition group-hover:bg-violet-500/15" />
 
                   <div className="relative">
 
                     <div className="flex items-center justify-between">
-                      <div className="rounded-xl border border-violet-500/20 bg-violet-500/[0.08] p-3 text-violet-600 transition group-hover:scale-110 dark:text-violet-300">
+                      <div className="rounded-xl border border-violet-500/20 bg-violet-500/8 p-3 text-violet-600 transition group-hover:scale-110 dark:text-violet-300">
                         <Icon className="h-5 w-5" />
                       </div>
 
@@ -648,7 +648,7 @@ export default function HomePage() {
                       {feature.title}
                     </h3>
 
-                    <p className="mt-3 min-h-[84px] text-sm leading-7 text-muted-foreground">
+                    <p className="mt-3 min-h-21 text-sm leading-7 text-muted-foreground">
                       {feature.description}
                     </p>
 
@@ -694,9 +694,9 @@ export default function HomePage() {
               HOW IT WORKS
             </div>
 
-            <h2 className="mt-6 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">
+            <h2 className="mt-6 text-4xl font-bold tracking-tighter sm:text-5xl">
               From identity to{" "}
-              <span className="bg-gradient-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
                 authorized access.
               </span>
             </h2>
@@ -713,7 +713,7 @@ export default function HomePage() {
             {...motionProps}
             className="relative mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <div className="absolute left-[12%] right-[12%] top-10 hidden h-px bg-gradient-to-r from-violet-500/10 via-violet-500/50 to-cyan-500/10 lg:block" />
+            <div className="absolute left-[12%] right-[12%] top-10 hidden h-px bg-linear-to-r from-violet-500/10 via-violet-500/50 to-cyan-500/10 lg:block" />
 
             {securityLayers.map((layer, index) => {
               const Icon = layer.icon;
@@ -752,7 +752,7 @@ export default function HomePage() {
 
           <motion.div
             {...reveal}
-            className="mx-auto mt-12 max-w-3xl rounded-2xl border border-violet-500/20 bg-violet-500/[0.04] p-6 text-center sm:p-8"
+            className="mx-auto mt-12 max-w-3xl rounded-2xl border border-violet-500/20 bg-violet-500/4 p-6 text-center sm:p-8"
           >
             <div className="flex items-center justify-center gap-2 text-sm font-bold">
               <Zap className="h-4 w-4 text-violet-500" />
@@ -784,9 +784,9 @@ export default function HomePage() {
             SYSTEM ARCHITECTURE
           </div>
 
-          <h2 className="mt-6 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">
+          <h2 className="mt-6 text-4xl font-bold tracking-tighter sm:text-5xl">
             Built with a{" "}
-            <span className="bg-gradient-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
               modern stack.
             </span>
           </h2>
@@ -800,7 +800,7 @@ export default function HomePage() {
 
         <motion.div
           {...reveal}
-          className="mt-16 rounded-[28px] border border-border bg-card/60 p-6 shadow-xl shadow-violet-500/[0.04] backdrop-blur-xl sm:p-10"
+          className="mt-16 rounded-[28px] border border-border bg-card/60 p-6 shadow-xl shadow-violet-500/4 backdrop-blur-xl sm:p-10"
         >
 
           <div className="grid gap-5 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
@@ -830,7 +830,7 @@ export default function HomePage() {
 
             {/* Backend */}
 
-            <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.05] p-7 text-center shadow-lg shadow-violet-500/[0.05]">
+            <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5p-7 text-center shadow-lg shadow-violet-500/5">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/10 text-violet-500">
                 <ShieldCheck className="h-7 w-7" />
               </div>
@@ -908,9 +908,9 @@ export default function HomePage() {
               SECURITY BY DESIGN
             </div>
 
-            <h2 className="mt-6 text-4xl font-bold leading-tight tracking-[-0.05em] sm:text-5xl">
+            <h2 className="mt-6 text-4xl font-bold leading-tight tracking-tighter sm:text-5xl">
               Access should be{" "}
-              <span className="bg-gradient-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
                 earned, not assumed.
               </span>
             </h2>
@@ -1023,7 +1023,7 @@ export default function HomePage() {
 
               </div>
 
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-4">
+              <div className="mt-6 flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
                 <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" />
 
                 <p className="text-xs leading-5 text-muted-foreground">
@@ -1048,7 +1048,7 @@ export default function HomePage() {
       >
         <motion.div
           {...reveal}
-          className="relative overflow-hidden rounded-[32px] border border-violet-500/25 bg-card px-7 py-16 text-center shadow-2xl shadow-violet-500/[0.06] sm:px-14 sm:py-24"
+          className="relative overflow-hidden rounded-[32px] border border-violet-500/25 bg-card px-7 py-16 text-center shadow-2xl shadow-violet-500/6 sm:px-14 sm:py-24"
         >
 
           {/* CTA glow */}
@@ -1082,7 +1082,7 @@ export default function HomePage() {
 
             <h2 className="mt-6 text-4xl font-bold leading-tight tracking-[-0.055em] sm:text-6xl">
               Ready to take control of{" "}
-              <span className="bg-gradient-to-r from-violet-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-violet-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
                 your identity?
               </span>
             </h2>
@@ -1099,7 +1099,7 @@ export default function HomePage() {
                 size="lg"
                 className="group h-12 rounded-xl bg-violet-600 px-8 text-white shadow-lg shadow-violet-500/20 hover:bg-violet-700"
                 onClick={() => {
-                  window.location.href = "/register";
+                  window.location.href = "/signup";
                 }}
               >
                 Create your account
@@ -1154,7 +1154,7 @@ export default function HomePage() {
             href="#home"
             className="flex items-center gap-3"
           >
-            <div className="rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 p-2 text-white">
+            <div className="rounded-xl bg-linear-to-br from-violet-600 to-cyan-500 p-2 text-white">
               <Shield className="h-5 w-5" />
             </div>
 
