@@ -2,7 +2,7 @@
 import { useState } from "react";
 // import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {NavLink } from "react-router";
+import { NavLink } from "react-router";
 import {
   ShieldCheck,
   Monitor,
@@ -22,6 +22,10 @@ import {
   LayoutDashboard,
   Shield,
 } from "lucide-react";
+import { getCurrentUser } from "@/services/AuthService";
+import useAuth from "@/auth/store";
+import toast from "react-hot-toast";
+import { Spinner } from "@/components/ui/spinner";
 
 const stats = [
   {
@@ -120,10 +124,27 @@ const quickActions = [
 ];
 
 const UserHome = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+  const [apiLoding, setApiLoding] = useState<boolean>(false)
+  
+const user = useAuth((state) => state.user);
 
-  const userName = "Yogesh";
-//   const firstLetter = userName.charAt(0).toUpperCase();
+  const userName = user?.name;
+  //   const firstLetter = userName.charAt(0).toUpperCase();
+
+  const accessAPI = async ()=>{
+    setApiLoding(true);
+    try{
+      const response = await getCurrentUser(user?.email);
+      console.log(response);
+      toast.success(`Secure APIs are Accesseble!`);
+    }catch(error){
+      toast.error(`Something got Wrong!!.. ${error}`);
+    }finally{
+      setApiLoding(false);
+    }
+
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#080b16] dark:text-white">
@@ -141,9 +162,8 @@ const UserHome = () => {
 
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 dark:border-white/10 dark:bg-[#0d1222] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 dark:border-white/10 dark:bg-[#0d1222] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
         >
 
 
@@ -223,7 +243,7 @@ const UserHome = () => {
         {/* Main content */}
         <main className="min-w-0 flex-1">
 
-      
+
 
 
           {/* Page body */}
@@ -256,12 +276,28 @@ const UserHome = () => {
                   </p>
                 </div>
 
-                <NavLink
-                  to="/profile"
-                  className="inline-flex w-fit items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:shadow-violet-500/30"
-                >
-                  Manage Profile <ArrowUpRight size={17} />
-                </NavLink>
+                <div className="flex w-full flex-col items-stretch gap-3 sm:w-48 sm:shrink-0">
+                    <NavLink
+                      to="/dashboard/profile"
+                      className="w-full"
+                    >
+                      <div className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:shadow-violet-500/30">
+                        Manage Profile <ArrowUpRight size={17} />
+                      </div>
+                    </NavLink>
+
+                    <div 
+                    onClick={
+                      accessAPI
+                    }
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:shadow-violet-500/30">
+                      {apiLoding?(
+                          <Spinner />
+                      ):
+                        "Access APIs"
+                      }
+                    </div>
+                </div>
               </div>
             </motion.section>
 

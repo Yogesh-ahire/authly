@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   UserRound,
@@ -35,13 +35,6 @@ function UserProfile() {
 
   const [savedName, setSavedName] = useState(user?.name ?? "");
   const [nameError, setNameError] = useState("");
-
-  // Keep local state synchronized if authenticated user data changes.
-  useEffect(() => {
-    const currentName = user?.name ?? "";
-    setSavedName(currentName);
-    setFormData({ name: currentName });
-  }, [user?.name]);
 
   const displayName = savedName || "User";
   const initials = displayName

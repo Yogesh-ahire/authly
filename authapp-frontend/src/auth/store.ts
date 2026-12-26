@@ -19,6 +19,12 @@ type AuthState = {
     login: (loginData: LoginData) => Promise<LoginResponceData>;
     logout: (silent?: boolean) => void;
     checkLogin: () => boolean;
+
+    changeLocalLoginData: (
+        accessToken: string,
+        user: User,
+        authSatus: boolean
+    )=> void;
 }
 
 const useAuth = create<AuthState>()(persist(
@@ -84,6 +90,14 @@ const useAuth = create<AuthState>()(persist(
                 return true;
             }
             return false;
+        },
+
+        changeLocalLoginData: (accessToken, user, authStatus)=>{
+            set({
+                accessToken,
+                user,
+                authStatus,
+            })
         }
     }),
     {
