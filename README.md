@@ -392,7 +392,7 @@ Google and GitHub OAuth2 credentials are required to test social login.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Yogesh-ahire/authapp.git
+git clone https://github.com/Yogesh-ahire/authly.git 
 cd authapp
 ```
 
